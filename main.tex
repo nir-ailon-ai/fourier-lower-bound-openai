@@ -1,0 +1,1228 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{enumitem}
+\setlist{itemsep=3pt,topsep=4pt}
+\setlist[itemize]{label=$\bullet$}
+\DeclareMathSizes{10.95}{10.95}{8}{7}
+\DeclareMathSizes{10}{10}{7}{7}
+\DeclareMathSizes{9}{10}{7}{7}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\spec}{\operatorname{spec}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\id}{I}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm F}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\score}{\mathcal D}
+\newcommand{\bbT}{\mathbb T}
+\DeclareMathOperator{\diag}{diag}
+\hypersetup{pdftitle={A Lower Bound for Small Fourier Components in Orthogonal Computation},pdfauthor={Nir Ailon}}
+\title{A Lower Bound for Small Fourier Components\\
+       in Orthogonal Computation}
+\author{Nir Ailon\\
+  {\small NVIDIA}\\
+  {\small\texttt{nailon@gmail.com\ or\ nailon@nvidia.com}}}
+\date{15 December 2026}
+\begin{document}
+\maketitle
+\pdfbookmark[1]{Foreword}{foreword}
+\section*{Foreword}
+For more than a decade I have been working on determining the complexity of the Fourier
+transform computation. In the simplest
+version of the model, all the data must fit in the input array, and a step
+applies a unitary transformation to two coordinates in place. Over the
+reals one can ask the same question using plane rotations. Every intermediate
+matrix is then orthogonal and has condition number one. In 2013 I showed,
+using a potential function called matrix entropy, that the normalized
+Fourier transform requires $\Omega(n\log n)$ steps in this model
+\cite{unitary}, which we call the \emph{orthogonal} computational model. This matches the order of the classical FFT of Cooley and
+Tukey and, for the real binary Fourier transform, the fast Walsh--Hadamard
+algorithm \cite{fft,walsh}.
+
+The next step was to allow multiplication or division of a coordinate by
+a nonzero constant. How much speed can one buy by sacrificing a little
+conditioning? For each intermediate matrix, take the ratio of its largest
+to its smallest singular value, and let $\kappa$ bound all these ratios.
+A generalization of matrix entropy gave me a lower bound of
+$\Omega(n\log n/\kappa)$ \cite{condition}. A later argument gave
+$\Omega(n\log n/\sqrt\kappa)$ under a stronger, algebraic conditioning
+hypothesis.\footnote{The algebraic condition number bounds the ordinary
+condition number from above. See
+\cite[Definitions 6 and 16, Lemma 8, and Theorem 9]{para}.}
+In order to achieve that result, I defined a reduction from the $\kappa$-well conditioned model of computation to the orthogonal model of computation via a lift of general $\kappa$-well conditioned matrices to orthogonal matrices, and then using the entropy potential method the dependence on $\kappa$ in the lower bound was obtained.  One of the interesting points of this reduction was that the target Fourier matrix was mapped to a related orthogonal matrix of larger shape, with copies of the original Fourier matrix appearing as  low-energy perturbations of a matrix of low complexity.  In other words, the Fourier matrix elements were hiding in low order bits of the reduced target matrix.
+So I wanted
+to understand what the presence of the small coefficients themselves
+could tell us.  
+
+To this end, I proposed a simpler problem to isolate that question \cite{open}.
+For the small-angle problem $n$ is the full number of real coordinates, and $F$ is the
+symmetric, normalized Walsh--Hadamard matrix of order $n/2$. Write
+$c=\cos\alpha$ and $s=\sin\alpha$. Consider the matrix
+\[
+ X_\alpha=\begin{pmatrix}cI&sF\\-sF&cI\end{pmatrix}.
+\]
+Since $F^TF=F^2=I$ and $c^2+s^2=1$, this matrix is orthogonal.  Note how the coefficients of $F$ appear as a low energy perturbation of the identity matrix.
+
+\pagebreak[3]
+If we give it two copies of the same vector, the two outputs are
+\[
+ X_\alpha\binom{x}{x}=\binom{cx+sFx}{cx-sFx}.
+\]
+Subtracting the outputs and dividing by $2s$ recovers $Fx$ in linear
+arithmetic time. The duplicated input is a way to see what such a
+circuit would buy us toward the goal os computing $Fx$.
+
+The coefficient of $n\log_2(n/2)$ in the matrix entropy of $X_\alpha$ is
+only $sin \alpga^2 \approx \alpha^2$, so the lower bound in the orthogonal computational model $\Omega(\alpha^2 n \log n)$. Intuitively, this cannot be tight:
+ The Fourier coefficients are hiding in the low-order bits of the outputs,
+and at the last readout, about $\log_2(1/\alpha)$ extra
+bits of accuracy would buy back the lost precision. That seemed to me
+little to pay for a quadratic in $\alpha$ saving in the operation count. Improving the bound to $\Omega(\alpha\  n \log n)$ was doable with a simple trick
+ \cite[Section 2.1]{open}, but I still did not think that
+dependence was right.
+
+A recent theorem of OpenAI gives a lower bound of $\Omega(n\sqrt{\log n})$
+for this problem, even at arbitrarily small nonzero angles $\alpha$
+\cite[Theorem 1.1]{finite}. The result proved in what follows is
+$\Omega(\sqrt{\sin\alpha}\,n\log n)$. It grows asymptotically faster than the transferred bound
+whenever $\sin\alpha\log n\to\infty$. I suspect that the correct cost at small angles is of order
+$n\log n/\log(1/\alpha)$ in the range where this expression
+exceeds $n\sqrt{\log n}$.  The dependence on
+the angle between these regimes is the question I would most like to
+understand.
+
+What follows was discovered and written by an AI agent using an OpenAI frontier language model.
+It takes a different route from my matrix-entropy arguments. It uses
+feedback and transfer functions from the theory of conservative linear
+systems \cite{systems}, polynomial averaging from harmonic analysis, and the motion of
+eigenvalues of unitary matrices from spectral perturbation theory.  The estimated cost of the AI automated research was under $\$10,000$
+\begin{flushright}Nir Ailon\end{flushright}
+\clearpage
+\begin{center}
+  \small\itshape
+  The text from the abstract onward was written by an OpenAI
+  frontier language model. 
+\end{center}
+\pdfbookmark[1]{Abstract}{paperabstract}
+\begin{abstract}
+How much of the cost of a Fourier transform survives when all its
+coefficients appear at a small amplitude in an orthogonal map?
+We consider $X_\alpha$, whose diagonal blocks are $\cos\alpha\,I$
+and whose off-diagonal blocks are opposite signed copies of
+$\sin\alpha$ times the normalized Walsh--Hadamard transform of order
+$n/2$. We prove that every exact in-place circuit of real plane
+rotations computing $X_\alpha$ uses at least
+$(n/12)\sqrt{\sin\alpha}\log_2 n$ gates, uniformly for
+$0<\alpha\le\pi/4$. The shifted matrix-entropy bound is linear in
+$\sin\alpha$. Our proof studies the powers of a unitary matrix obtained
+by inserting a phase at each gate. At any fixed path length, all powers
+share a bound on the sum of their squared coefficients. We combine this
+observation with a bound on how often a moving eigenvalue can cross $-1$.
+\end{abstract}
+
+\section{Introduction}
+The normalized Fourier transform preserves Euclidean norm and spreads
+the mass of each input coordinate equally among all output coordinates.
+In an in-place unitary computation this spreading costs $\Omega(n\log n)$
+gates \cite{unitary}. Consider now a transformation in which the
+Fourier component carries only a fraction $s^2$ of the energy of each
+input coordinate. The remaining energy stays on that same coordinate.
+Ailon's small-angle problem \cite{open} asks how much computation the
+Fourier component still forces as $s$ goes to zero.
+
+\paragraph{Target and computational model.}
+Let $n=2^{k+1}$ with $k\ge0$. The normalized Walsh--Hadamard matrix
+$F=F_{n/2}$ has rows and columns indexed by binary strings of length $k$
+and entries $F_{xy}=2^{-k/2}(-1)^{x\cdot y}$, with the inner product
+taken modulo two. Thus $F^TF=I$ and each entry has magnitude
+$\sqrt{2/n}$. With $c=\cos\alpha$ and $s=\sin\alpha$, put
+\begin{equation}\label{eq:target}
+ G=\begin{pmatrix}0&F\\-F^T&0\end{pmatrix},\qquad
+ X_\alpha=e^{\alpha G}
+ =\begin{pmatrix}cI&sF\\-sF^T&cI\end{pmatrix}.
+\end{equation}
+Here $G^T=-G$ and $G^2=-I_n$, which give both the exponential formula
+and the addition rule $X_\alpha X_\beta=X_{\alpha+\beta}$.
+The input occupies all $n$ real coordinates. A gate applies
+$\left(\begin{smallmatrix}\cos v&\sin v\\-\sin v&\cos v\end{smallmatrix}\right)$
+to any ordered pair and fixes the other coordinates. Its angle $v$ is
+arbitrary. A circuit computes the target when its product is $X_\alpha$
+on all of $\R^n$. We count gates in exact arithmetic.
+
+\begin{theorem}\label{thm:main}
+For every dyadic $n\ge2$ and every $0<\alpha\le\pi/4$, the number $m$ of
+gates in any such circuit satisfies
+\begin{equation}\label{eq:main}
+ m\ \ge\ \frac{n}{12}\sqrt{\sin\alpha}\,\log_2 n .
+\end{equation}
+\end{theorem}
+The constant is independent of the angle, which may vary with $n$.
+Together with the rank and entropy bounds recalled below, this gives
+\begin{equation}\label{eq:combined}
+ m\ \ge\ n\max\left\{\frac12,\,
+         \frac{\sqrt{s}}{12}\log_2 n,\,
+         \frac{s}{2}\log_2(n/2)\right\}.
+\end{equation}
+
+\paragraph{What entropy sees.}
+The matrix entropy of an orthogonal matrix $V$ is
+\[
+ \Phi(V)=-\sum_{i,j}|V_{ij}|^2\log_2 |V_{ij}|^2,\qquad 0\log 0=0.
+\]
+A gate changes this potential by at most two \cite{unitary}. Indeed, in
+each column the gate redistributes a fixed squared mass across two
+entries. The possible range of their entropy contribution has length at
+most that mass, and summing the masses gives two. At our target this yields
+\[
+ \Phi(X_\alpha)=n h_2(s^2)+ns^2\log_2(n/2),
+ \qquad h_2(p)=-p\log_2p-(1-p)\log_2(1-p).
+\]
+There is also a choice of starting point. Apply the same sequence of gates
+to $X_{\pi/4-\alpha/2}$, obtaining $X_{\pi/4+\alpha/2}$
+\cite[Section 2.1]{open}. The two squared sines are $(1-s)/2$ and
+$(1+s)/2$. Their binary entropies agree by symmetry, so the potential
+increases by exactly $ns\log_2(n/2)$. Thus
+\begin{equation}\label{eq:entropy}
+                    m\ge \frac{ns}{2}\log_2(n/2).
+\end{equation}
+For example, when $n\ge4$ the new term in \eqref{eq:combined}
+is larger than \eqref{eq:entropy} whenever $s<1/36$.
+The ratio grows on the order of $1/\sqrt{s}$ as $s$ tends to zero.
+
+\paragraph{Comparison with unrestricted linear circuits.}
+Recent work of OpenAI distinguishes this problem from Fourier
+computation with unrestricted intermediate values. A scalar linear gate
+in that model appends $au+bv$ for any available $u,v$ and real or complex
+coefficients. Values can be kept for later use. The September work gives
+a power saving over the FFT for the exact complex DFT \cite{explicit}.
+For finite abelian Fourier transforms, the November theorem gives the
+logarithmic exponent $1/2$ in the scalar model, including a lower bound of
+order $N\sqrt{\log N}$ for a transform of order $N$ \cite[Theorem 1.1]{finite}.
+The scalar lower bound applies regardless of the conditioning of any
+particular implementation.
+
+Here is the reduction needed for $X_\alpha$. Set the first input block
+to zero and the second to $x$. A scalar circuit can simulate a rotation
+with two gates, since each new coordinate is a weighted sum of the same
+two old coordinates, both still available. In this restriction the first
+block of the output is $sFx$. The scalar model allows multiplication by
+a constant at readout, so $s$ and the Walsh normalization can both be
+removed there. Zero inputs may simply be omitted from the linear forms.
+Consequently a rotation circuit of size $m$ gives a scalar circuit of
+size at most $2m$ for the binary Fourier transform on $k$ bits. Its
+characters take values $\pm1$, so the field hypothesis of the theorem
+holds over $\R$. For all sufficiently large $n$ this gives, uniformly
+for $s>0$ in our range,
+\begin{equation}\label{eq:comparison}
+ m=\Omega\!\left(n\max\{\sqrt{\log n},\sqrt{s}\log n\}\right).
+\end{equation}
+The ratio of the second term to the first is $\sqrt{s\log n}$. For
+example, at $s=1/\sqrt{\log n}$ the spectral term has exponent $3/4$ in
+$\log n$. At $s=1/\log n$ the two terms have the same order. Only the
+first term in \eqref{eq:comparison} uses the external Fourier theorem.
+
+\paragraph{Why look at powers?}
+Running a circuit $p$ times gives $X_{p\alpha}$ at a cost of $pm$ gates.
+Choosing $p$ of order $1/\alpha$ brings the angle up to constant size,
+but dividing a lower bound for the repeated circuit by $p$ loses the
+same factor. We use many powers together. The distinction is between
+the number of times a path passes through the circuit and the total
+number of gates that path visits. At a fixed number of visits the
+paths for different powers can be counted in one sparse matrix.
+
+\paragraph{Proof idea.}
+Fix a circuit computing the target. Multiply each of the two outputs of
+each gate by $e^{it}$. As $t$ varies this gives a unitary matrix $M_t$
+with $M_0=X_\alpha$. The two target eigenvalues $e^{\pm i\alpha}$ mark
+two orthogonal subspaces. We measure how closely the upper and lower
+semicircles of the moving spectrum of $M_t$ still pick out those same
+subspaces. The resulting signed trace $\score(t)$ equals one at $t=0$.
+
+We obtain two estimates for an average of this score near zero.
+The first uses the sine series of the function that distinguishes the
+two semicircles. Its odd harmonics give the powers $M_t^p$ for odd $p$.
+Closing the outputs back to the inputs lets us control all powers
+at a fixed frequency by Parseval's identity. The resulting estimate
+makes the average small for a suitable nonnegative trigonometric
+polynomial of degree close to $\log_2 n$.
+
+For the second estimate put $b=2m/n$. The score stays positive on an
+interval of width of order $s/b$. Its negative part is at most
+$O(b|t|)$, with no loss as $s$ tends to zero. The key point is that
+negative correlation requires crossings of the distant point $-1$,
+even when the eigenvectors move. A Cayley transform proves this by
+comparing quadratic forms on fixed vectors. The averaging polynomial
+has height of order $\log n$ near zero and first absolute moment of
+order $1/\log n$. In the range where the entropy bound does not already
+suffice, the positive contribution is therefore at least of order
+$s(\log n)/b$, while cancellation costs at most order $b/\log n$.
+Their balance gives the square root.
+
+\section{Preliminaries and physical accounting}\label{sec:prelim}
+Logarithms are to base two unless $\ln$ is written. A star denotes
+conjugate transpose and a bar denotes entrywise conjugation. The
+complex matrices below are used to analyze a real circuit. We write
+$\|\cdot\|_\op$ for the operator norm and
+$\|A\|_*=\sum_j\sigma_j(A)$ for the nuclear norm.
+We use unitary invariance of both norms and the inequality
+$|\tr(AB)|\le\|A\|_\op\|B\|_*$. All circle integrals use
+$\dd\mu(t)=\dd t/(2\pi)$ on $[-\pi,\pi]$. Functions of normal matrices
+are defined by applying the scalar function to the eigenvalues in an
+orthonormal eigenbasis.
+
+Write $U=X_\alpha$ throughout the proof. Put
+\begin{equation}\label{eq:notation}
+ L=\log_2 n,\qquad k=L-1,\qquad q=2m,\qquad b=q/n,\qquad s=\sin\alpha .
+\end{equation}
+The $n/2=2^k$ coordinates in either half of the input are indexed by
+$k$ bits. The number $q$ counts scalar gate outputs, two per gate, and
+$b$ is the mean number of gate participations per coordinate.
+
+\begin{lemma}\label{lem:rank}
+Every exact circuit has $m\ge n/2$. In particular $b\ge1$, and every
+physical coordinate participates in at least one gate.
+\end{lemma}
+\begin{proof}
+Writing $U=X_\alpha$ gives
+$(U-I)^T(U-I)=2(1-c)I_n$, which has rank $n$.
+Write $R_j$ for the $j$th gate, $L_0=I$ and $L_j=R_j\cdots R_1$.
+The telescoping sum
+$U-I=\sum_j(R_j-I)L_{j-1}$ has rank at most $2m$.
+An untouched row would remain a row of the identity, whereas the
+corresponding diagonal entry of $U$ is $c<1$.
+\end{proof}
+
+\section{A phase variable for the gates}
+Let $P_j$ project onto the two coordinates active at gate $j$.
+For $z\in\C$ put
+\[
+ D_j(z)=I-P_j+zP_j,\qquad
+ M(z)=D_m(z)R_m\cdots D_1(z)R_1.
+\]
+For $|z|=1$ every factor is unitary. Put $M_t=M(e^{it})$, so
+$M_0=M(1)=U$. The subscript denotes the circle parameter.
+The polynomial value $M(0)$ will be zero, since every wire is touched.
+The same phase multiplies the two output values of each gate.
+Each entry of $M(z)$ is a polynomial. Along a path between an input
+and an output, each gate visited contributes one power of $z$. Two
+paths from the same input can have different lengths, and their
+contributions to an entry must then be kept at different degrees.
+
+\begin{lemma}\label{lem:det}
+For every real $t$,
+\begin{equation}\label{eq:perturb}
+       \det M_t=e^{iqt},\qquad \|M_t-U\|_*\le q|t|.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Each rotation has determinant one. Each phase factor contributes
+$e^{2it}$ to the determinant. To compare $M_t$ with $U$, change the
+factors $R_j$ into $D_j(e^{it})R_j$ one at a time. At the $j$th change
+the difference of the two products has the form
+\[
+              V(e^{it}-1)P_jR_j W
+\]
+for unitary matrices $V,W$ comprising the factors after and before
+gate $j$. The two nonzero singular values of $P_j$ are both one.
+The change therefore has nuclear norm $2|e^{it}-1|\le2|t|$.
+The triangle inequality over the $m$ changes gives the claim.
+\end{proof}
+
+\section{Opening the circuit at its scalar outputs}\label{sec:ports}
+The matrix $M(z)$ describes the whole circuit on $n$ coordinates. It can
+be dense even when each gate mixes just two values. To use that
+two-coordinate restriction, we build another matrix whose coordinates
+are the individual gate outputs. One multiplication by this matrix
+advances a value only as far as the next gate using its wire.
+
+\subsection{Cutting and reconnecting the wires}
+Number the gates $1,\ldots,m$ in execution order. If gate $j$ acts on
+coordinates $a_j,b_j$, it produces two numbers, one at each coordinate.
+Call the two positions $(j,1)$ and $(j,2)$ its \emph{scalar output
+positions}. There are $q=2m$ positions. A physical coordinate is also
+called a wire. Between two consecutive gates touching it, its value
+stays unchanged.
+
+Cut the connection immediately after every scalar output position.
+Let $w_{j,c}$ denote the number produced by the corresponding gate
+before the cut (the \emph{recorded value}), and let $v_{j,c}$ be an
+independently specified number placed after the cut (the
+\emph{injected value}). At this stage we do not set $v=w$.
+Let $x\in\C^n$ be the original input and $y\in\C^n$ the final output.
+Each gate input is now either the original $x_a$, if this is the first
+gate on wire $a$, or the injected value at the most recent preceding
+output position on that wire. Apply the actual gate rotation to its
+two such inputs. The two resulting numbers are $w_{j,1},w_{j,2}$.
+Finally $y_a$ is the injected value at the last position on wire $a$.
+Every wire has such a position by Lemma~\ref{lem:rank}.
+
+These instructions define real matrices
+\[
+ A\in\R^{q\times q},\quad B\in\R^{q\times n},\quad
+ C\in\R^{n\times q}
+\]
+uniquely by
+\begin{equation}\label{eq:colligation}
+ w=Av+Bx,\qquad y=Cv,\qquad
+ \begin{pmatrix}w\\y\end{pmatrix}
+ =\underbrace{\begin{pmatrix}A&B\\C&0\end{pmatrix}}_{\mathcal U}
+   \begin{pmatrix}v\\x\end{pmatrix}.
+\end{equation}
+There is no direct $x$ contribution to $y$ since every final value is read
+after at least one cut.
+
+\paragraph{A two-gate example.}
+On three wires let the first rotation act on $(1,2)$ and the second on
+$(2,3)$. Write $c_j,s_j$ for their cosines and sines. Order the four
+cuts as the two outputs of gate 1 followed by the two outputs of
+gate 2. The full list of equations is
+\[
+ \begin{array}{ll}
+ w_1=c_1x_1+s_1x_2,&w_2=-s_1x_1+c_1x_2,\\
+ w_3=c_2v_2+s_2x_3,&w_4=-s_2v_2+c_2x_3,
+ \end{array}
+ \qquad y=(v_1,v_3,v_4)^T .
+\]
+Only $v_2$ enters a gate after its cut. Thus $A$ has just one
+potentially nonzero column, while $C$ selects the other three
+positions. Setting $v_j=zw_j$ in the example gives
+$y_2=z^2c_2(-s_1x_1+c_1x_2)+zs_2x_3$. The different powers in one
+output row record exactly which input paths visited both gates.
+
+\paragraph{Why the large block matrix is orthogonal.}
+Each source among the $q$ injected values and the $n$ original inputs
+is used exactly once. Along its physical wire it goes either to the
+next gate input or to the final output, but never both. Conversely
+each of the $2m=q$ gate inputs and $n$ final outputs has exactly one
+such source. Thus a permutation routes the $q+n$ sources to these
+positions. Apply the $m$ disjoint two-by-two rotations on the gate
+input pairs, and leave the final outputs untouched. Reorder the
+outputs into $(w,y)$. All three operations preserve squared norm,
+which proves orthogonality of $\mathcal U$ in \eqref{eq:colligation}.
+
+\paragraph{Three consequences.}
+The matrix $C$ selects the $n$ distinct last output positions, so
+$CC^*=I_n$. A last output position is never subsequently used by a
+gate, so its column in $A$ vanishes. Hence $AC^*=0$. Finally $w_j$
+can depend on $v_i$ only when gate $i$ is earlier than gate $j$.
+Therefore $A$ is strictly lower block triangular and $A^m=0$.
+We shall use
+\begin{equation}\label{eq:open-relations}
+ CC^*=I_n,\qquad AC^*=0,\qquad A^m=0.
+\end{equation}
+
+\paragraph{Reconnecting the cuts.}
+The requirement $v=zw$ supplies $z$ times each recorded gate output
+to its subsequent destination. For $z=1$ it reconnects the original
+circuit exactly. For general $z$ it gives the modified product
+already denoted by $M(z)$. Algebraically,
+$v=z(Av+Bx)$, so
+\begin{equation}\label{eq:transfer}
+ y=zC(I-zA)^{-1}Bx=M(z)x.
+\end{equation}
+Here $(I-zA)^{-1}=\sum_{j=0}^{m-1}z^jA^j$ exists for every complex
+$z$, because $A^m=0$. This proves that the physical phase-modified
+product equals the stated transfer polynomial and that $M(0)=0$.
+
+\subsection{Closing the outputs back to the inputs}
+There are two ways to count a path through a circuit that is allowed to
+repeat. Its length counts individual gate visits. We can also count how
+many times the path passes from a final output to the input of the next
+copy. Call these feedback connections the \emph{seam}. Retain $z$ for
+the first count and introduce a second variable $\eta$ for the second.
+For $\eta\in\bbT=\{z:|z|=1\}$, feed physical outputs back to inputs by
+$x=\eta Cv$. The resulting one-step map on the values at the cuts is
+\begin{equation}\label{eq:walk}
+ W_\eta=A+\eta BC.
+\end{equation}
+It is unitary. Indeed use $x=\eta Cv$ in the norm-preserving
+map \eqref{eq:colligation}. Its input norm squared is
+$\|v\|^2+\|Cv\|^2$ and its output norm squared is
+$\|W_\eta v\|^2+\|Cv\|^2$. Cancellation gives
+$\|W_\eta v\|=\|v\|$. A square isometry in finite dimension is unitary.
+
+Each row of $W_\eta$ has at most two nonzero positions. It represents one
+scalar gate output formed from two scalar sources, and the seam
+connection replaces each original input by the value at the last
+cut on that wire.
+Each source is routed to one gate-input coordinate and can affect
+only that gate's two outputs, so each column also has at most two
+nonzero positions. There is a single common support pattern with
+these bounds for all $|\eta|=1$ because the underlying source connections
+are independent of $\eta$. Zeros or cancellations
+can only reduce the actual support.
+
+\subsection{A coefficient identity for the two counts}
+A power $W_\eta^\ell$ advances all gate positions by $\ell$ steps. The
+quantity visible to the original $n$ coordinates is its compression
+$CW_\eta^\ell C^*$. Here $C^*$ places an $n$-vector at the final cut on
+each wire, and $C$ reads precisely those cuts after the steps. We
+need an identity for all lengths $\ell$ at once. Their generating
+function is
+\[
+ \sum_{\ell\ge0}z^\ell CW_\eta^\ell C^*
+   =C(I-zW_\eta)^{-1}C^*,\qquad |z|<1 .
+\]
+This explains the choice of source in the following linear system.
+Fix $u\in\C^n$ and $|z|<1$. The unknown is a vector of values at the $q$ cuts, denoted here by $p\in\C^q$ in
+\[
+ (I-zW_\eta)p=C^*u.
+\]
+This has a unique solution because $W_\eta$ is unitary and
+$\|zW_\eta\|_\op<1$. Multiplying out gives $p=C^*u+zW_\eta p$.
+Thus the source contributes $C^*u$ at length zero, and every
+additional term comes from advancing once more through the network.
+Its compressed value is
+$Cp=C(I-zW_\eta)^{-1}C^*u$. Substituting
+$W_\eta=A+\eta BC$ gives
+\[
+ (I-zA)p=C^*u+z\eta B(Cp).
+\]
+Multiplying first by $(I-zA)^{-1}$ and then by $C$ gives
+\[
+ Cp=C(I-zA)^{-1}C^*u+\eta zC(I-zA)^{-1}B(Cp).
+\]
+Since $AC^*=0$, we have $(I-zA)C^*=C^*$, and hence
+$(I-zA)^{-1}C^*=C^*$. Using $CC^*=I$ and
+\eqref{eq:transfer} now gives, without omitting the source term,
+\[
+ Cp=u+\eta M(z)Cp.
+\]
+For every $u$ we have therefore constructed a solution to
+$(I-\eta M(z))Cp=u$. In finite dimension this means that
+$I-\eta M(z)$ is invertible. It follows that
+\begin{equation}\label{eq:resolvent}
+ C(I-zW_\eta)^{-1}C^*=(I-\eta M(z))^{-1}.
+\end{equation}
+
+For a matrix polynomial $P(\eta)=\sum_a\eta^aH_a$, the notation
+$[\eta^j]P$ means $H_j$, the coefficient matrix multiplying $\eta^j$.
+Expanding both sides of \eqref{eq:resolvent} at $z=0$ gives
+\[
+ \sum_{\ell\ge0}z^\ell CW_\eta^\ell C^*
+   =\sum_{j\ge0}\eta^jM(z)^j.
+\]
+We may read these as formal series in $z$. Since $M(0)=0$,
+for any fixed degree $\ell$, only $j\le\ell$ contributes on the
+right. Comparing coefficients of $z^\ell\eta^j$ gives
+\begin{equation}\label{eq:coefficient}
+ [\eta^j]CW_\eta^\ell C^*=[z^\ell]M(z)^j,
+ \qquad \ell,j\ge0.
+\end{equation}
+For example, $(A+\eta BC)^2=A^2+\eta(ABC+BCA)+\eta^2BCBC$.
+The coefficient of $\eta$ sums walks that used the feedback connection
+on exactly one of their two steps, in either order. At length two,
+\eqref{eq:coefficient} says their compression is the coefficient of
+$z^2$ in one copy of $M(z)$. The same interpretation holds at every
+length, including repeated traversals.
+An equality on all $|\eta|=1$ identifies the coefficient polynomials
+in $\eta$, so no extension of the unitary construction to arbitrary
+seam magnitudes is needed.
+
+\subsection{All powers at a fixed path length}\label{sec:allpowers}
+
+Fix $\ell\ge1$ and put $B_{\ell,p}=[z^\ell]M(z)^p$ for $p\ge0$.
+The two indices count visits to gates and completed traversals,
+respectively. For the rest of the proof we use the coefficient
+identity \eqref{eq:coefficient} in the form
+\begin{equation}\label{eq:allpowers}
+ C W_\eta^\ell C^*=\sum_{p=1}^{\ell}\eta^p B_{\ell,p}.
+\end{equation}
+The missing $p=0$ term is $[z^\ell]I=0$. Powers $p>\ell$ contribute
+nothing, since each traversal takes at least one step.
+
+\begin{lemma}\label{lem:rows}
+Fix a terminal row $i$ and a length $\ell\ge1$. There is a set
+$J_{i,\ell}$ of at most $2^\ell$ input coordinates containing the
+supports of row $i$ of \emph{all} the $B_{\ell,p}$. Furthermore,
+\begin{equation}\label{eq:row}
+                 \sum_{p=1}^\ell \|e_i^*B_{\ell,p}\|_2^2\le1.
+\end{equation}
+\end{lemma}
+\begin{proof}
+From the last cut on wire $i$, follow the possible predecessors
+backwards for exactly $\ell$ steps. At each step there are at most
+two choices, independent of $\eta$. Keep the initial cuts reached
+this way that belong to the range of $C^*$, and let $J_{i,\ell}$
+list their wire indices. Outside this set the left side of
+\eqref{eq:allpowers} has a zero in row $i$ for every $\eta$, so
+every coefficient on the right has the same zero.
+
+Next set $\eta=e^{iu}$. The matrix on the left in
+\eqref{eq:allpowers} is a compression of a unitary, so each of
+its rows has Euclidean norm at most one. Squaring that norm and
+integrating gives
+\[
+ 1\ge\int\Big\|\sum_{p=1}^\ell e^{ipu}e_i^*B_{\ell,p}\Big\|_2^2\dd\mu(u)
+   =\sum_{p=1}^\ell\|e_i^*B_{\ell,p}\|_2^2 .
+\]
+The cross terms vanish because $\int e^{i(p-p')u}\dd\mu(u)=0$
+for $p\ne p'$. This is Parseval's identity for a vector polynomial.
+\end{proof}
+
+For instance, a path taking four steps might visit four gates in one
+traversal, or two gates in each of two traversals. These possibilities
+contribute to different coefficients of the same row polynomial.
+Bounding each row separately by one would lose the information in
+\eqref{eq:row}.
+
+\section{The signed spectral score and its locality bound}
+The matrix
+\[
+ S=-iG
+\]
+is a Hermitian involution with trace zero. Indeed, skew symmetry
+of $G$ gives $S^*=S$, and $G^2=-I$ gives $S^2=I$. The eigenvalues of
+$S$ are therefore $+1$ and $-1$, and its zero diagonal gives them equal
+multiplicity. Since $U=cI+isS$, these two eigenspaces of $S$ are also
+the two target eigenspaces. Its spectral projections
+$P_\pm=(I\pm S)/2$ have rank ${n/2}$, and
+$U=e^{i\alpha}P_++e^{-i\alpha}P_-$.
+Every nonzero entry of $S$ has magnitude $1/\sqrt {n/2}$.
+For a Hermitian matrix $Y$, let $\sgn(Y)$ be the matrix obtained
+by replacing its positive, zero and negative eigenvalues by $1,0,-1$,
+respectively. Define
+\begin{equation}\label{eq:score}
+ Y_t=\frac{M_t-M_t^*}{2i},\qquad H_t=\sgn(Y_t),\qquad
+ \score(t)=\frac1n\tr(SH_t).
+\end{equation}
+If $M_tv=e^{i\phi}v$, then $Y_tv=\sin(\phi)v$ and
+$H_tv=\sgn(\sin\phi)v$. Thus $H_t$ assigns sign $+1$ to the upper
+open semicircle, $-1$ to the lower one and $0$ to the two real
+points. In particular $Y_0=sS$, so $H_0=S$ and $\score(0)=1$.
+More explicitly, if $v_j$ is any orthonormal eigenbasis of $M_t$ with
+eigenphases $\phi_j$, then
+\[
+ \score(t)=\frac1n\sum_{j=1}^n
+    \sgn(\sin\phi_j)
+    \bigl(\|P_+v_j\|^2-\|P_-v_j\|^2\bigr).
+\]
+The factor in parentheses measures overlap with the two \emph{fixed}
+target spaces, so a vector mixing the spaces contributes a value
+between $-1$ and $1$. The expression is independent of the choice of
+basis in a multiple eigenspace because its sign is constant there.
+Also $|\score(t)|\le\|S\|_*\|H_t\|_\op/n\le1$.
+It is real because
+$\overline{\tr(SH_t)}=\tr((SH_t)^*)=\tr(H_tS)=\tr(SH_t)$.
+
+The coefficient matrices of $M(z)=\sum_a M^{[a]}z^a$ are real.
+Entrywise conjugation of the sum at $z=e^{it}$ replaces $e^{iat}$ by
+$e^{-iat}$ in each term. Hence
+$M_{-t}=\overline{M_t}$. Spectral conjugation interchanges the two
+semicircles, so $H_{-t}=-\overline{H_t}$. As $\overline S=-S$,
+\[
+ \score(-t)=-\tr(S\overline{H_t})/n
+   =\overline{\tr(SH_t)}/n=\score(t).
+\]
+
+\subsection{The odd powers of the circuit}
+The addition law in \eqref{eq:target} gives, for every integer $p\ge1$,
+\begin{equation}\label{eq:powers}
+ U^p=X_{p\alpha}=\cos(p\alpha)I+i\sin(p\alpha)S,\qquad
+ \frac{1}{n}\Im\tr(SU^p)=\sin(p\alpha).
+\end{equation}
+At general $t$, all odd powers $M_t^p$ occur in the score. To see
+this, let $g(\phi)=\sgn(\sin\phi)$. The function is odd. Its sine
+coefficient at $p\ge1$ is
+\[
+ \frac{2}{\pi}\int_0^\pi\sin(p\phi)\dd\phi
+   =\frac{2(1-(-1)^p)}{\pi p}.
+\]
+We will use the resulting expansion
+\begin{equation}\label{eq:series}
+ \score(t)=\frac{4}{\pi n}
+    \sum_{\substack{p\ge1\\ p\ {\rm odd}}}
+                  \frac{\Im\tr(SM_t^p)}{p}
+\end{equation}
+in the sense of Fej\'er means. At $t=0$ this is exactly the sine
+series for $g(\alpha)=1$ by \eqref{eq:powers}.
+
+Here are details justifying the series and the subsequent integrations.
+For $N\ge1$ form the trigonometric polynomial
+\begin{align*}
+ g_N(\phi)
+ &=\int g(\phi-u)\frac1N
+                  \Big|\sum_{a=0}^{N-1}e^{iau}\Big|^2\dd\mu(u)\\
+ &=\frac4\pi\sum_{\substack{1\le p<N\\ p\ {\rm odd}}}
+                 \left(1-\frac pN\right)\frac{\sin(p\phi)}p.
+\end{align*}
+Expanding the square gives the weights $1-p/N$. The kernel is
+nonnegative and has integral one. On $\delta\le |u|\le\pi$, for
+any fixed $0<\delta<\pi$, geometric summation bounds it by
+$1/(N\sin^2(\delta/2))$. Thus $|g_N|\le1$ and $g_N\to g$ at every
+continuity point. At either jump $g_N$ is exactly zero by symmetry.
+
+Apply $g_N$ to the eigenangles of $M_t$. Since there are finitely
+many, the resulting matrices converge in operator norm to $H_t$.
+For each $p$, the matrix corresponding to $\sin(p\phi)$ is
+$(M_t^p-(M_t^p)^*)/(2i)$. Its trace against $S$ is
+$\Im\tr(SM_t^p)$ by $S^*=S$ and cyclicity of trace. This proves
+\eqref{eq:series}. The approximating scores have absolute value at
+most one, justifying passage to the limit in their integrals by
+bounded convergence.
+
+\subsection{A bound for each Fourier coefficient}
+For an integrable function $f$ on the circle write
+$\widehat f_\ell=\int f(t)e^{-i\ell t}\dd\mu(t)$.
+The two uses of Fourier analysis here have different roles.
+The index $p$ in \eqref{eq:series} is a Fourier frequency in the
+eigenangle variable $\phi$. The index $\ell$ below is a Fourier
+frequency in the parameter $t$ shared by all gate outputs.
+
+\begin{lemma}[Locality]\label{lem:locality}
+We have $\widehat{\score}_0=0$ and, for $\ell\ge1$,
+\begin{equation}\label{eq:locality}
+         |\widehat{\score}_{-\ell}|=|\widehat{\score}_\ell|
+                       \le 2^{(\ell-L)/2}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The polynomial $M(z)^p$ starts in degree at least $p$. Hence
+$\tr(SM_t^p)$ contains only frequencies $\ell\ge p$, and its
+complex conjugate contains only frequencies $\ell\le-p$.
+Taking the imaginary part introduces no constant term. For a positive
+frequency $\ell$ only the first of these two expressions contributes,
+with multiplier $1/(2i)$. Thus \eqref{eq:series} gives the finite formula
+\begin{equation}\label{eq:mode}
+ \widehat{\score}_\ell=\frac1n\tr(S R_\ell),\qquad
+ R_\ell=\frac{2}{\pi i}
+       \sum_{\substack{1\le p\le\ell\\p\ {\rm odd}}}\frac{B_{\ell,p}}p.
+\end{equation}
+Indeed, in the Fej\'er means only the finitely many weights with
+$p\le\ell$ matter, and each tends to one.
+
+By Cauchy--Schwarz and \eqref{eq:row},
+\[
+ \|e_i^*R_\ell\|_2^2
+ \le\frac4{\pi^2}\left(\sum_{p\ge1,\ p\ {\rm odd}}\frac1{p^2}\right)
+                  \sum_{p=1}^\ell\|e_i^*B_{\ell,p}\|_2^2
+ \le\frac12 .
+\]
+The first factor including $4/\pi^2$ is the squared mass of the
+positive Fourier coefficients of $g$. It is $1/2$ by Parseval,
+since $g$ is real, has mean zero and has squared norm one.
+Each row is supported on $J_{i,\ell}$ by Lemma~\ref{lem:rows}.
+Every entry of $S$ has magnitude at most $2^{-k/2}$. Hence
+\begin{align*}
+ \frac1n|\tr(SR_\ell)|
+ &\le\frac1n\sum_{i=1}^n
+      \|e_i^*R_\ell\|_2
+      \left(\sum_{j\in J_{i,\ell}}|S_{ji}|^2\right)^{1/2}\\
+ &\le 2^{-1/2}\,2^{\ell/2}\,2^{-k/2}=2^{(\ell-L)/2}.
+\end{align*}
+Here we expanded $\tr(R_\ell S)$ by rows. The negative-frequency
+bound follows because $\score$ is real.
+\end{proof}
+
+\section{Positive correlation near the target}\label{sec:core}
+At $t=0$ the Hermitian matrix $Y_0=sS$ has eigenvalues $s$ and $-s$.
+We can bound the loss in score directly by the change in $Y_t$,
+even when some eigenvalues pass through zero.
+
+\begin{lemma}\label{lem:core}
+For every real $t$,
+\begin{equation}\label{eq:core}
+                   \score(t)\ge1-\frac{2b|t|}{s}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+In an eigenbasis of $Y_t$, the sign matrix $H_t$ chooses the sign
+of each eigenvalue to maximize its contribution to the trace. In
+particular
+\[
+ \tr(H_t Y_t)=\|Y_t\|_*\ge\tr(SY_t),
+\]
+since the diagonal entries of $S$ in this basis lie in $[-1,1]$.
+On the other hand $\tr((S-H_t)Y_0)=ns(1-\score(t))$. Subtracting
+the nonpositive number $\tr((S-H_t)Y_t)$ can only increase this
+quantity, so
+\begin{align*}
+ ns(1-\score(t))
+ &\le \tr\big((S-H_t)(Y_0-Y_t)\big)\\
+ &\le 2\|Y_0-Y_t\|_*\le 2\|U-M_t\|_*\le 2q|t|.
+\end{align*}
+We used $\|S-H_t\|_\op\le2$, the triangle inequality applied to
+the definition of $Y_t$, and \eqref{eq:perturb}. Divide by $ns$.
+\end{proof}
+
+\section{Negative correlation and crossings at \texorpdfstring{$-1$}{-1}}\label{sec:negative}
+
+For a single gate on $n=2$ coordinates, $M_t=e^{it}X_\alpha$.
+The eigenvectors stay fixed and the two phases are $t+\alpha$
+and $t-\alpha$. On $[0,\pi]$ the score starts at one, falls to
+$1/2$ at $t=\alpha$ and is zero for $\alpha<t<\pi-\alpha$.
+It becomes $-1/2$ at $t=\pi-\alpha$ and $-1$ thereafter.
+Passing through $+1$ can destroy the initial correlation quickly.
+To make the score negative, one of the eigenvalues has to travel
+all the way to $-1$.
+
+In a general circuit the eigenvectors move. Even if we knew the exact
+number of eigenvalues in each semicircle, the score would still depend
+on the overlap of their eigenspaces with the two target spaces.
+We need a comparison that holds for \emph{fixed test vectors} while
+the spectrum moves. This is the reason to introduce the Cayley
+transform. Cutting the circle at $-1$ will also let us measure the
+cost of each failure of the comparison.
+
+\subsection{The Cayley transform as a sum with fixed matrix coefficients}
+
+Call $t$ regular if $-1$ is absent from the spectrum of $M_t$.
+At a regular time set
+\begin{equation}\label{eq:cayley}
+ T_t=i(I-M_t)(I+M_t)^{-1}=2i(I+M_t)^{-1}-iI.
+\end{equation}
+An eigenvalue $e^{i\phi}$ of $M_t$ becomes $\tan(\phi/2)$ on the
+same eigenvector. Thus $T_t$ is Hermitian, its positive and negative
+eigenvalues correspond to the two open semicircles, and
+\begin{equation}\label{eq:initialT}
+                         T_0=\tan(\alpha/2)S.
+\end{equation}
+The set of times in $[-\pi,\pi]$ at which $M_t$ has a real eigenvalue
+is finite. Indeed, $\det(I+M(z))$ and $\det(I-M(z))$ are polynomials
+with constant term one, since $M(0)=0$.
+
+We now use the same feedback matrix as in Section~\ref{sec:ports},
+this time fixing $\eta=-1$. Write $W=W_{-1}=A-BC$. For each distinct
+eigenvalue $\lambda=e^{i\psi_\lambda}$ of $W$, let $E_\lambda$ be its
+orthogonal spectral projection and put $D_\lambda=CE_\lambda C^*$.
+These matrices are fixed, positive semidefinite, and sum to $I$.
+
+\begin{lemma}\label{lem:poles}
+At every regular time,
+\begin{equation}\label{eq:cot}
+ T_t=\sum_{\lambda\in\spec(W)}
+       c_\lambda(t)D_\lambda,\qquad
+ c_\lambda(t)=-\cot\!\left(\frac{t+\psi_\lambda}{2}\right).
+\end{equation}
+A pole occurs at $u$ precisely when $-1$ is an eigenvalue of $M_u$.
+The singular term has the form
+\begin{equation}\label{eq:residue}
+ T_{u+\delta}=-\frac{2}{\delta}D_{e^{-iu}}+O(1),
+ \qquad
+ \rank D_{e^{-iu}}=\dim\ker(I+M_u).
+\end{equation}
+\end{lemma}
+\begin{proof}
+First we check that compression by $C$ preserves the multiplicity
+of each pole. For $|z|=1$ the map $v\mapsto Cv$ is an isomorphism
+\[
+              \ker(I-zW)\ \longrightarrow\ \ker(I+M(z)).
+\]
+Indeed, if $v=zWv$, then $(I-zA)v=-zBCv$, so
+\[
+                 v=-z(I-zA)^{-1}B Cv .
+\]
+The right side shows injectivity on the indicated kernel. Applying $C$
+gives $Cv=-M(z)Cv$ by \eqref{eq:transfer}. Conversely, if
+$M(z)x=-x$, set $v=-z(I-zA)^{-1}Bx$. Then $Cv=x$ and the preceding
+equation gives $v=zWv$. In particular, $C$ is injective on the range
+of $E_\lambda$. Since $D_\lambda=(CE_\lambda)(CE_\lambda)^*$,
+its rank equals the multiplicity of $\lambda$.
+
+At a regular time both inverses in \eqref{eq:resolvent} exist for
+$\eta=-1$ and $z=e^{it}$. Taking a radial limit from $|z|<1$ and
+using $CC^*=I$ gives
+\[
+ T_t=C\,i(I+zW)(I-zW)^{-1}C^* .
+\]
+On the eigenspace for $\lambda$, the middle factor is
+$i(1+z\lambda)/(1-z\lambda)=c_\lambda(t)$. This proves
+\eqref{eq:cot}. At $t=u+\delta$ only the term for $\lambda=e^{-iu}$
+has a pole, with scalar coefficient $-2/\delta+O(\delta)$.
+All the other terms remain bounded. The isomorphism gives the rank
+in \eqref{eq:residue}.
+\end{proof}
+
+\subsection{Which directions can contribute to a negative score?}
+
+For a regular $0<t\le\pi$ let $\ell(t)$ be the total number of visits
+to $-1$ in $(0,t)$, with a visit at $u$ counted
+$r_u=\dim\ker(I+M_u)$ times. Define the fixed subspace
+\[
+ \mathcal L_t=
+ \left(\sum_{0<u<t:\,-1\in\spec(M_u)}
+            \operatorname{im}D_{e^{-iu}}\right)^\perp .
+\]
+Its codimension is at most $\ell(t)$ by \eqref{eq:residue}. For any
+$v\in\mathcal L_t$, each term in \eqref{eq:cot} with a pole in
+$(0,t)$ has weight $v^*D_\lambda v=0$. Its contribution to
+$v^*T_\tau v$ vanishes at regular times and extends by zero across
+the pole. Every remaining scalar coefficient is increasing, since
+\[
+ c_\lambda'(\tau)=\tfrac12(1+c_\lambda(\tau)^2).
+\]
+The weights $v^*D_\lambda v$ are nonnegative. We have proved
+\begin{equation}\label{eq:compressed}
+                   v^*T_t v\ge v^*T_0v\qquad(v\in\mathcal L_t).
+\end{equation}
+The vectors removed at different poles need not be orthogonal.
+Taking their span ensures that the \emph{same} vector can be used
+on both sides of the comparison.
+
+Suppose now that $M_t$ has no real eigenvalue and let $P$ be the
+negative spectral projection of $T_t$. Then $H_t=I-2P$.
+If $v\in\operatorname{im}P\cap\mathcal L_t$, we have
+\[
+             0\ge v^*T_tv\ge \tan(\alpha/2)\,v^*Sv.
+\]
+In particular $v^*Sv\le0$. Complete an orthonormal basis of this
+intersection to one of $\operatorname{im}P$. The number of extra
+vectors needed is at most $\operatorname{codim}\mathcal L_t\le\ell(t)$,
+and each unit vector contributes at most one to the trace of $S$ on
+this space. Thus $\tr(SP)\le\ell(t)$, and $\tr S=0$ gives
+\begin{equation}\label{eq:scorecross}
+                \score(t)=-\frac2n\tr(SP)\ge-\frac{2\ell(t)}{n}.
+\end{equation}
+Only the sign of $\tan(\alpha/2)$ mattered. This is why the estimate
+for negative correlation can avoid a factor of $1/s$.
+
+\subsection{How many eigenvalues can reach the cut?}
+
+Put $\rho=\pi-\alpha$. We need to account for the angular travel
+of \emph{all} the eigenvalues, including those that do not reach
+the cut. We first establish a lower bound on their individual
+speeds which is valid through collisions.
+
+\begin{lemma}\label{lem:advance}
+On an interval of regular times, let
+$-\pi<\theta_1(t)\le\cdots\le\theta_n(t)<\pi$ be the ordered
+principal arguments of the eigenvalues of $M_t$. For two points
+$u<v$ in that interval,
+\begin{equation}\label{eq:advance}
+ \theta_j(v)-\theta_j(u)\ge v-u,\qquad
+ \sum_j\big(\theta_j(v)-\theta_j(u)\big)=q(v-u).
+\end{equation}
+\end{lemma}
+\begin{proof}
+For a fixed unit vector $x$, write $y(t)=x^*T_t x$.
+The numbers $a_\lambda=x^*D_\lambda x$ are nonnegative and sum
+to one. From \eqref{eq:cot} and the scalar derivative above,
+\[
+ y'(t)=\frac12\sum_\lambda a_\lambda(1+c_\lambda(t)^2)
+        \ge \frac12(1+y(t)^2).
+\]
+Here we used that the mean of the squares is at least the square
+of the mean. Consequently $(2\arctan y(t))'\ge1$. Integration gives
+\[
+ 2\arctan(x^*T_v x)\ge 2\arctan(x^*T_u x)+(v-u)
+\]
+for every fixed unit vector $x$. Take the maximum over such vectors
+in a fixed $j$-dimensional subspace and then the minimum over all
+these subspaces. Since the scalar arctangent is increasing, the
+min--max principle gives twice the arctangent of the $j$th smallest
+eigenvalue of $T$ on each side. These are exactly the ordered
+principal arguments. This reasoning requires no differentiable
+choice of eigenvectors.
+
+The ordered arguments are continuous on the interval, by the same
+min--max formula and continuity of $T_t$. By \eqref{eq:perturb},
+$\exp(i\sum_j\theta_j(t))=\det M_t=e^{iqt}$. Hence the continuous
+function $\sum_j\theta_j(t)-qt$ takes values in $2\pi\mathbb Z$
+and is constant there. This proves the second assertion.
+\end{proof}
+
+\begin{lemma}\label{lem:cross}
+For a regular $0<t\le\pi$,
+\begin{equation}\label{eq:crosscount}
+ \frac{\ell(t)}n\le\frac{bt}{\rho},\qquad
+ \frac{\ell(t)}n\le\frac{(b-1)t}{\rho}+\frac{bt^2}{\rho^2}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $a_+=\max\{a,0\}$. First measure how far the principal angles
+have moved beyond $\alpha$, the larger of the two starting angles.
+We will also do the same calculation with a moving threshold
+$\alpha+t$, which discounts the advance of at least $t$ by every
+eigenvalue. For $\gamma=0,1$ define
+\[
+            F_\gamma(t)=\sum_{j=1}^n
+                         (\theta_j(t)-\alpha-\gamma t)_+ .
+\]
+Both functions start at zero. In a regular interval each argument
+of the positive part is nondecreasing by \eqref{eq:advance}. Taking
+the positive part reduces its increment or leaves it unchanged.
+Thus the total increase of $F_\gamma$ over any such interval of
+length $h$ is at most $(q-\gamma n)h$.
+
+At a pole $u$, exactly $r_u$ eigenvalues of $T$ tend to $+\infty$
+on the left and $-\infty$ on the right. To see the count, apply the
+min--max principle to \eqref{eq:residue}. The bounded remainder
+shifts each ordered eigenvalue by at most its operator norm, while
+the leading term has precisely $r_u$ nonzero eigenvalues, all of
+the indicated sign. The remaining eigenvalues stay bounded. Their
+angles therefore stay away from the cut and have the same limiting
+multiset on both sides, by continuity of the spectrum of $M_t$.
+The $r_u$ angles reaching the cut go from the left limit $\pi$ to
+the right limit $-\pi$. Hence the drop in $F_\gamma$ is exactly
+$r_u(\rho-\gamma u)_+$.
+
+Sum the increases and drops, using $F_\gamma(t)\ge0$ at the end.
+With $u$ ranging over poles in $(0,t)$ this yields
+\[
+ (\rho-\gamma t)\ell(t)
+  \le\sum_u r_u(\rho-\gamma u)_+
+  \le(q-\gamma n)t.
+\]
+The case $\gamma=0$ proves the first bound in \eqref{eq:crosscount}.
+For $\gamma=1$, rearrange to get
+$\rho\ell(t)\le(q-n)t+t\ell(t)$ and substitute the first bound in
+the last term. This gives the second bound, even if $t\ge\rho$.
+\end{proof}
+
+Write $a_-=\max\{-a,0\}$. Combining \eqref{eq:scorecross} with
+Lemma~\ref{lem:cross} and using evenness, we obtain
+\begin{equation}\label{eq:negative}
+ (\score(t))_-\le
+       \frac{2(b-1)|t|}{\rho}+\frac{2bt^2}{\rho^2}
+       \quad\text{for almost every }t\in[-\pi,\pi].
+\end{equation}
+The excluded times with a real eigenvalue form a finite set.
+
+\section{Averaging the score and proving the bound}\label{sec:balance}
+
+There are two requirements on the average. It must place substantial
+weight on $|t|\le s/(2b)$, where \eqref{eq:core} is nonnegative,
+while keeping the two moments in \eqref{eq:negative} small.
+It must also give little
+weight to the highest frequencies, where \eqref{eq:locality} is
+weakest. Both properties follow from a sine sequence that goes to
+zero at the two ends of its index interval.
+
+\subsection{The kernel and its Fourier coefficients}
+
+For $k\ge34$ set
+\begin{equation}\label{eq:kernel}
+ a_j=\sqrt{\frac2k}\sin\frac{\pi j}{k}\quad(1\le j\le k-1),
+ \qquad
+ J(t)=\left|\sum_{j=1}^{k-1}a_je^{ijt}\right|^2,
+\end{equation}
+and extend $a_j$ by zero outside the indicated range. The restriction
+on $k$ will follow automatically in the only case we need.
+The kernel is even and nonnegative, of degree $k-2$. Expanding
+the square gives
+\[
+ \widehat J_\ell=\sum_j a_j a_{j+\ell},\qquad
+ \int J(t)\dd\mu(t)=\sum_j a_j^2=1.
+\]
+The last equality follows from $2\sin^2 x=1-\cos(2x)$ by geometric
+summation.
+
+\begin{lemma}\label{lem:upper}
+For the score of any circuit in the theorem, if $k\ge34$ then
+\begin{equation}\label{eq:upperaverage}
+              \left|\int J(t)\score(t)\dd\mu(t)\right|
+                      <\frac{2000}{k^3}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write a positive frequency in the support of $J$ as $\ell=k-u$,
+where $2\le u\le k-1$. The two sequences in the product defining
+$\widehat J_{k-u}$ overlap in just $u-1$ positions. Reflect the
+second sine about $\pi/2$ to obtain
+\begin{align*}
+ \widehat J_{k-u}
+ &=\frac2k\sum_{j=1}^{u-1}\sin\frac{\pi j}{k}
+                          \sin\frac{\pi(u-j)}{k}\\
+ &\le\frac{2\pi^2}{k^3}\sum_{j=1}^{u-1}j(u-j)
+  =\frac{\pi^2(u^3-u)}{3k^3}.
+\end{align*}
+On the other hand, $\big|\widehat{\score}_{k-u}\big|\le2^{-(u+1)/2}$
+by \eqref{eq:locality}, since $L=k+1$. The constant coefficient
+of $\score$ vanishes. Pairing the two Fourier expansions and
+including the negative frequencies therefore gives
+\[
+ \left|\int J\score\dd\mu\right|
+ \le\frac{2\pi^2}{3\sqrt2\,k^3}
+        \sum_{u=2}^\infty (u^3-u)2^{-u/2}.
+\]
+Using $u^3-u=6\binom{u+1}{3}$, the series at $x=1/\sqrt2$ is
+$6x^2/(1-x)^4$. Thus the coefficient of $k^{-3}$ is at most
+$2\pi^2 x/(1-x)^4<2000$, using $x<0.71$ and $\pi<22/7$.
+\end{proof}
+
+\subsection{Height and moments}
+
+\begin{lemma}\label{lem:kernel}
+For $k\ge34$ the kernel satisfies
+\begin{align}
+  J(t)&\ge 3k/4\qquad (|t|\le1/(2k)),\label{eq:height}\\
+  \int |t|J(t)\dd\mu(t)&\le \frac{\pi}{k}+\frac{\pi^2}{2k^2},
+  \qquad
+  \int t^2J(t)\dd\mu(t)\le\frac{\pi^4}{4k^2}.\label{eq:moments}
+\end{align}
+\end{lemma}
+\begin{proof}
+Multiply the sum in \eqref{eq:kernel} by $e^{-ikt/2}$, which leaves
+its magnitude unchanged. For $|t|\le1/(2k)$ every phase
+$(j-k/2)t$ has magnitude at most $1/4$. Bounding the real part of
+each term from below gives
+\[
+ J(t)\ge\cos^2(1/4)\Big(\sum_{j=1}^{k-1}a_j\Big)^2
+       =\cos^2(1/4)\frac2k\cot^2\frac{\pi}{2k}.
+\]
+For the equality, sum the geometric series with ratio $e^{i\pi/k}$
+and take imaginary parts. Using $\sin x\le x$ for $x\ge0$,
+\[
+ \frac{J(t)}k\ge
+ \frac8{\pi^2}\cos^2(1/4)\cos^2(\pi/68)>\frac34.
+\]
+The final inequality follows already from $\cos x\ge1-x^2/2$
+and $\pi<22/7$.
+
+For the moments first compute $\widehat J_1$. The addition formula
+for the sine gives
+\[
+ a_{j-1}+a_{j+1}=2\cos(\pi/k)a_j \qquad (1\le j\le k-1)
+\]
+including the endpoints since $a_0=a_k=0$. Multiply by $a_j$ and
+sum over $j$ to obtain $\widehat J_1=\cos(\pi/k)$.
+For the chord length $y=2\sin(|t|/2)$ this gives
+\[
+ \int y^2J(t)\dd\mu(t)
+   =2(1-\widehat J_1)=2(1-\cos(\pi/k))\le\pi^2/k^2 .
+\]
+On $[-\pi,\pi]$ we have $|t|\le\pi y/2$ and
+\[
+ 0\le |t|-y\le |t|^3/24\le \pi^3 y^2/96\le y^2/2 .
+\]
+The first inequality comparing arc and chord follows from concavity
+of the sine on $[0,\pi/2]$. The cubic error follows from
+$\sin x\ge x-x^3/6$. Thus $t^2\le\pi^2y^2/4$ and
+$|t|\le y+y^2/2$. Integrate the two bounds and apply Cauchy--Schwarz
+to $\int yJ\dd\mu$ using $\int J\dd\mu=1$.
+\end{proof}
+
+\subsection{The final comparison}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Recall $b=2m/n$, $s=\sin\alpha$, $L=\log_2 n$ and $k=L-1$.
+Suppose for a contradiction that
+\begin{equation}\label{eq:contradiction}
+                         b< L\sqrt{s}/6.
+\end{equation}
+By Lemma~\ref{lem:rank} and \eqref{eq:entropy}, $b\ge1$ and
+$b\ge ks$. These simple estimates deal with small dimensions and
+with the larger angles. In detail, $b\ge1$ forces $L>6$ and
+$b^2\ge ks$ forces $L^2>36(L-1)$. The latter inequality fails
+for integers $7\le L\le34$, so $L\ge35$ and $k\ge34$.
+Also $ks\le b<L\sqrt{s}/6$ gives
+\[
+ \sqrt{s}<\frac{L}{6k}\le\frac{35}{204},\qquad
+ \frac{b}{k}<\left(\frac{35}{204}\right)^2 .
+\]
+Since $(35/204)^2<0.03-0.03^3/6\le\sin(0.03)$, we have
+\begin{equation}\label{eq:range}
+ k\ge34,\qquad \alpha<0.03,\qquad b/k<0.03,\qquad
+ \frac{s}{2b}\le\frac1{2k}.
+\end{equation}
+The last inequality again uses $b\ge ks$.
+
+On $|t|\le s/(2b)$, the lower bound in \eqref{eq:core} is the
+nonnegative triangle $1-2b|t|/s$. By \eqref{eq:range} the entire
+triangle lies in the interval where $J\ge3k/4$. Consequently
+\begin{equation}\label{eq:triangle}
+ \int_{|t|\le s/(2b)}J(t)\score(t)\dd\mu(t)
+ \ \ge\ \frac{3k}{4}\cdot\frac1{2\pi}\cdot\frac{s}{2b}
+ \ =\ \frac{3ks}{16\pi b}.
+\end{equation}
+On the rest of the circle keep only the negative contribution,
+using \eqref{eq:negative}. Both moment integrals can be enlarged to
+the whole circle. With $\rho=\pi-\alpha$, \eqref{eq:moments} yields
+\[
+ \int J\score\dd\mu
+ \ge \frac{3ks}{16\pi b}
+   -\frac{2(b-1)}{\rho}
+           \left(\frac{\pi}{k}+\frac{\pi^2}{2k^2}\right)
+   -\frac{2b}{\rho^2}\frac{\pi^4}{4k^2}.
+\]
+Compare this with \eqref{eq:upperaverage}, multiply by $k$, and
+bound $b-1$ by $b$ only in the term of order $1/k$ after multiplication.
+We get
+\begin{align}
+ \frac{3k^2s}{16\pi b}
+ &\le\frac{2\pi}{\rho}(b-1)
+    +\left(\frac{\pi^2}{\rho}+\frac{\pi^4}{2\rho^2}\right)
+                         \frac{b}{k}+\frac{2000}{k^2}\notag\\
+ &\le 2.02(b-1)+9\frac{b}{k}+\frac{2000}{k^2}
+  <2.02b .\label{eq:balance}
+\end{align}
+Indeed $\rho\ge\pi-0.03$ gives $2\pi/\rho<2.02$ and
+$\pi^2/\rho+\pi^4/(2\rho^2)<9$. The remaining terms are at most
+$9\cdot0.03+2000/34^2<2.02$. Keeping $b-1$ in the leading term
+pays for these errors.
+
+But \eqref{eq:contradiction} forces
+\[
+ \frac{3k^2s}{16\pi b^2}>
+      \frac{27}{4\pi}\left(\frac{k}{L}\right)^2
+ \ge \frac{27}{4\pi}\left(\frac{34}{35}\right)^2
+ >2.02,
+\]
+contradicting \eqref{eq:balance}. The numerical comparisons use
+only $3.14<\pi<22/7$. This proves $b\ge L\sqrt{s}/6$ and therefore
+$m\ge n\sqrt{s}\log_2 n/12$.
+\end{proof}
+
+\section{The angle dependence}
+For each fixed $0<\alpha\le\pi/4$, Theorem~\ref{thm:main} forces
+order $n\log n$ gates. For a varying angle the proof distinguishes two
+ways to lose correlation with the target. The width of the positive
+interval reflects the distance $\sin\alpha$ to the wrong semicircle.
+The estimate on the negative part reflects the much larger angular
+distance $\pi-\alpha$ to the first possible pole. Balancing these
+two contributions produces a square root. Whether that square root
+describes the actual cost of computation is open.
+
+One possibility, motivated by the readout calculation in the foreword
+and the question in \cite{open}, is a loss of order $\log(1/s)$
+until the unrestricted scalar lower bound becomes dominant. A uniform
+version of that conjectural scale is
+\[
+ n\max\!\left\{\sqrt{\log n},\,
+                 \frac{\log n}{\log(2+1/s)}\right\},\qquad
+ s=\sin\alpha>0 .
+\]
+The two terms in this proposed scale meet when $\log(2+1/s)$ is of
+order $\sqrt{\log n}$. This is distinct from the crossover
+$s\asymp1/\log n$ for the two \emph{proved} lower bounds in
+\eqref{eq:comparison}. Closing the gap between the spectral estimate
+and a logarithmic loss remains open even in the real Walsh model.
+
+\begin{thebibliography}{9}
+\bibitem{unitary} Nir Ailon. A lower bound for {Fourier} transform computation in a linear model over {$2\times 2$} unitary gates using matrix entropy. \emph{Chicago Journal of Theoretical Computer Science}, 2013. Article 12. \href{https://arxiv.org/abs/1305.4745v1}{arXiv:1305.4745v1}.
+
+\bibitem{condition} Nir Ailon. An {$\Omega((n\log n)/R)$} lower bound for {Fourier} transform computation in the {$R$}-well conditioned model. \emph{ACM Transactions on Computation Theory}, 8(1), 2016. Article 4. \href{https://arxiv.org/abs/1403.1307v5}{arXiv:1403.1307v5}.
+
+\bibitem{para} Nir Ailon. Paraunitary matrices, entropy, algebraic condition number and {Fourier} computation. \emph{Theoretical Computer Science}, 814, 234--248, 2020. Theorem numbers refer to \href{https://arxiv.org/abs/1609.03278v6}{arXiv:1609.03278v6} (2018).
+
+\bibitem{open} Nir Ailon. Interesting open problem related to complexity of computing the {Fourier} transform and group theory. \href{https://arxiv.org/abs/1907.07471v1}{arXiv:1907.07471v1}, 2019.
+
+\bibitem{fft} James W. Cooley and John W. Tukey. An algorithm for the machine calculation of complex {Fourier} series. \emph{Mathematics of Computation}, 19(90), 297--301, 1965.
+
+\bibitem{walsh} Bernard J. Fino and V. Ralph Algazi.
+Unified matrix treatment of the fast Walsh--Hadamard transform.
+\emph{IEEE Transactions on Computers}, C-25(11), 1142--1146, 1976.
+\href{https://doi.org/10.1109/TC.1976.1674569}{Publisher record}.
+
+\bibitem{explicit} {OpenAI}. An explicit power saving for the exact discrete {Fourier} transform. OpenAI Math Release preprint, September 25, 2026. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/An-explicit-power-saving-for-the-exact-discrete-Fourier-transform-September-25-2026}{Manuscript at revision 3344da5}.
+
+\bibitem{finite} {OpenAI}. The logarithmic exponent of finite {Fourier} transforms. OpenAI Math Release preprint, November 24, 2026. \href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-logarithmic-exponent-of-finite-Fourier-transforms-November-24-2026}{Manuscript at revision 3344da5}.
+
+\bibitem{systems} Joseph A. Ball, Cora Sadosky, and Victor Vinnikov.
+Conservative linear systems, unitary colligations and Lax--Phillips scattering:
+multidimensional generalizations. \emph{International Journal of Control},
+77(9), 802--811, 2004. \href{https://doi.org/10.1080/0020717041001726831}{Publisher record}.
+
+\end{thebibliography}
+\end{document}
