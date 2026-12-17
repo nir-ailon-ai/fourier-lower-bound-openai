@@ -18,7 +18,7 @@ $$
 
 As $\alpha$ approaches zero, $X_\alpha$ approaches the identity. Yet the entire Fourier transform is still there. Give the circuit two copies of a vector $x$. Since $F$ is symmetric, the outputs are $cx+sFx$ and $cx-sFx$. Subtract them and divide by $2s$ to recover $Fx$ in linear time.
 
-The circuit must compute $X_\alpha$ exactly on **every** real input. All $n$ coordinates hold input data, and each gate rotates any two coordinates in place by an arbitrary angle. Every intermediate transformation has condition number one.
+We consider the problem of computing this transformation's complexity on an input vector X in the orthogonal model of computation, whereby at every step we can apply an in-place rotation on a pair of coordinates.
 
 ## Main result
 
