@@ -1,6 +1,6 @@
 # A Lower Bound for Small Fourier Components in Orthogonal Computation
 
-[arXiv:2612.26900](https://arxiv.org/abs/2612.26900) · [Paper (PDF)](fourier_lowerbound_openai.pdf) · [LaTeX source](main.tex) · [Lean 4 theorem](lean/FourierLowerBound/Main.lean) · [Verification log](lean/build.log)
+[arXiv:2612.26900](https://arxiv.org/abs/2612.26900) · [Paper (PDF)](fourier_lowerbound_openai.pdf) · [LaTeX source](main.tex) · [Lean 4 theorem](lean/FourierLowerBound/Main.lean) · [Verification log](small_angle_lean/build.log)
 
 **Can a Fourier transform become cheaper to compute if we hide it in the low-order bits of the output?** Nir Ailon [posed this question in 2019](https://arxiv.org/abs/1907.07471). This paper gives a stronger lower bound for the Walsh–Hadamard transform, the Fourier transform on binary strings.
 
@@ -46,7 +46,7 @@ lake exe cache get
 bash check.sh --replay
 ```
 
-The project pins Lean 4.36.0 and a specific Mathlib revision. The script builds the project, prints the theorem and its axioms, and asks Lean's kernel to replay the project declarations in a fresh environment containing only the external imports. The [recorded run](lean/build.log) checked 741 declarations across 51 modules. The main theorem uses only `propext`, `Classical.choice`, and `Quot.sound`.
+The project pins Lean 4.36.0 and a specific Mathlib revision. The script builds the project, prints the theorem and its axioms, and asks Lean's kernel to replay the project declarations in a fresh environment containing only the external imports. The [recorded run](small_angle_lean/build.log) checked 741 declarations across 51 modules. The main theorem uses only `propext`, `Classical.choice`, and `Quot.sound`.
 
 ### How the formal proof differs from the paper
 
