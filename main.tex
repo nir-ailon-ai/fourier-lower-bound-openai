@@ -117,19 +117,7 @@ eigenvalues of unitary matrices from spectral perturbation theory.  The estimate
 \end{center}
 \pdfbookmark[1]{Abstract}{paperabstract}
 \begin{abstract}
-How much of the cost of a Fourier transform survives when all its
-coefficients appear at a small amplitude in an orthogonal map?
-We consider $X_\alpha$, whose diagonal blocks are $\cos\alpha\,I$
-and whose off-diagonal blocks are opposite signed copies of
-$\sin\alpha$ times the normalized Walsh--Hadamard transform of order
-$n/2$. We prove that every exact in-place circuit of real plane
-rotations computing $X_\alpha$ uses at least
-$(n/12)\sqrt{\sin\alpha}\log_2 n$ gates, uniformly for
-$0<\alpha\le\pi/4$. The shifted matrix-entropy bound is linear in
-$\sin\alpha$. Our proof studies the powers of a unitary matrix obtained
-by inserting a phase at each gate. At any fixed path length, all powers
-share a bound on the sum of their squared coefficients. We combine this
-observation with a bound on how often a moving eigenvalue can cross $-1$.
+How much of the cost of a Fourier transform survives when all its coefficients appear at a small amplitude in an orthogonal map? We consider $X_\alpha$, whose diagonal blocks are $\cos\alpha\,I$ and whose off-diagonal blocks are opposite signed copies of $\sin\alpha$ times the normalized Walsh--Hadamard transform of order $n/2$. We prove that every exact in-place circuit of real plane rotations (orthogonal, well conditioned model of computation) computing $X_\alpha$ uses at least $(n/12)\sqrt{\sin\alpha}\log_2 n$ gates, uniformly for $0<\alpha\le\pi/4$. A previos lower bound using the method of matrix-entropy gives a linear dependence in $\sin\alpha$, hence we obtain an improvement by factor $\sqrt \sin\alpha$.  The proof uses techniques from the theory of conservative linear systems.
 \end{abstract}
 
 \section{Introduction}
