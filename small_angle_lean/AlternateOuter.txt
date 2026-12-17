@@ -1,0 +1,144 @@
+A fixed-time proof of the outer score estimate
+16 December 2026
+
+The Lean proof of V2.Fixed.outer_all implements this argument. It uses
+the physical gate list and the unitary spectral theorem at a fixed time.
+No differentiable eigenvectors or moving eigenvalue labels are needed.
+
+Let U = cI + i s S, where c = cos α, s = sin α, 0 < α ≤ π/4, and S is a
+traceless Hermitian involution. The circuit acts on n coordinates by m
+two-coordinate rotations. Put b = 2m/n, ρ = π−α. Each gate multiplies
+its two outputs by exp(it) in the tagged word M_t, so M_0 = U. Every
+wire is touched since the diagonal of U is c < 1 in the application.
+Let H_t be sign(Im M_t), with the value zero on the real eigenvalues.
+We prove, for every |t| ≤ π,
+
+  tr(S H_t) / n ≥ −2 ((b−1)|t|/ρ + b t²/ρ²).                         (A)
+
+The traces of products of Hermitian matrices are real. For real gates
+and S = −iG with G real, conjugation exchanges t and −t, sends S to −S
+and sends H_t to −H_{−t}. Thus the score is even. In Lean the same evenness follows by taking
+limits of the finite cosine polynomials. At t=0 the score is one.
+It suffices to treat 0<t<ρ. For t≥ρ the right side of (A) is ≤−2,
+whereas the score is bounded below by −1.
+
+1. Positive angular cost for a product of rank-one phases
+
+For any unitary V let L(V) denote the sum of its eigenangles with
+multiplicity in [0,2π). In particular, the eigenvalue 1 has angle zero.
+For a unit coordinate vector v and D_w = I+(w−1)vv*, the claim is
+
+  L(V D_{exp(it)}) ≤ L(V)+t,       0<t<2π.                            (B)
+
+The same holds for any unit vector by a unitary change of basis.
+
+For a fixed |z|<1, set f(w) = det(I−z V D_w). This is affine, say
+a+bw, since only the column corresponding to v depends on w, and that
+column is affine. For |w|≤1, the operator V D_w is contractive, so
+I−z V D_w is invertible. This proves |a|>|b|, as otherwise the affine
+polynomial either vanishes identically or has a root of modulus ≤1.
+Writing η=exp(it), direct multiplication gives
+
+  Im(exp(−it/2) f(η) conjugate(f(1))) = (|b|²−|a|²) sin(t/2) < 0.    (C)
+
+Indeed, the mixed products are complex conjugates.
+
+Write V' = V D_η and, for each fixed unitary W, define
+
+  F_z(W) = sum over eigenvalues λ of W, with multiplicity, of
+           arg(1−z λ).
+
+Each factor has strictly positive real part. Thus F_z is continuous
+in z throughout the open unit disk, without any ambiguity in the
+individual arguments. By the determinant product formula, (C) says
+
+  sin(F_z(V') − F_z(V) − t/2) < 0.
+
+The argument inside the sine is −t/2 at z=0. Along every line segment
+from 0 in the open disk it stays between −π and 0 by continuity. In
+particular F_z(V') − F_z(V) ≤ t/2.
+
+Now take z=(1+exp(iδ))/2 with 0<δ<π and δ→0 from above. For λ=exp(iγ)
+with 0<γ<2π, the limit of arg(1−z λ) is γ/2−π/2 because
+
+  1−exp(iγ) = 2 sin(γ/2) exp(i(γ/2−π/2)).
+
+When γ=0 use 1−z=(1−exp(iδ))/2. Its argument tends to −π/2, so the
+same formula holds at zero. The common tangential approach is needed
+to keep zero phases at zero. Consequently F_z(W) tends to
+L(W)/2−nπ/2. Subtraction proves (B). Iterating (B) from I bounds L of a
+product of r positive rank-one phases of angle t by r t.
+
+2. Removing one mandatory delay on each wire
+
+On each wire its last phase commutes with all later gates and phases.
+Move these n phases to the output. Their product is exp(it) I. Write
+
+  V = U* M_t = exp(it) Z.
+
+Then Z is a product of 2m−n conjugates of single-coordinate phases of
+angle t. To check this, let L_j be the untagged prefix through gate j
+and let D_j be the remaining diagonal phase at gate j after removing
+the mandatory delays. The product in descending order of j of
+L_j* D_j L_j telescopes to U* times the circuit with the remaining
+delays. Split each D_j into zero, one, or two coordinate phases. By (B),
+
+  L(Z) ≤ n(b−1)t.
+
+The formal induction in V2.word_angles runs backward through the
+gate list. It holds one phase at the input of the suffix for each
+wire already encountered. The paired phases commute with the
+rotation on their two coordinates, so the remaining product has
+the same angular budget.
+
+Call a spectral direction of Z bad if its angle γ∈[0,2π) satisfies
+γ≥ρ−t, and let r be their total dimension. On the orthogonal complement
+E of these directions the phases h of V lie in [t,ρ). Also
+
+  r/n ≤ min(1,(b−1)t/(ρ−t)) ≤ (b−1)t/ρ + b t²/ρ².                    (D)
+
+For the last step write x=t/ρ. If bx≥1 then (b−1)x+b x² ≥1.
+If bx<1, subtracting (b−1)x/(1−x) from (b−1)x+b x² gives
+x²(1−bx)/(1−x)≥0.
+
+3. A comparison of quadratic forms at two endpoints
+
+Put τ=tan(α/2)>0, M=M_t=U V. For v arbitrary write w=(V−I)v and
+y=(I+M)v. There is an exact identity
+
+  2 Im(v* M v) − τ y* S y = 2 Im(v* V v) − τ w* S w.                (E)
+
+For a check, y=(I+U)v+Uw, U* S U=S, and
+
+  y* S y = 2(1+c) v* S v + 2(1+c) Re(v* S w)
+           − 2s Im(v* w) + w* S w.
+
+Use Im(v* M v) = s v* S v + c Im(v* w) + s Re(v* S w),
+τ(1+c)=s and c+τs=1 to obtain (E).
+
+For any nonzero v in E the right side of (E) is strictly positive.
+Indeed S≤I, so in an orthonormal eigenbasis of V it is bounded below by
+
+  sum_h 2 (sin h − τ (1−cos h)) |v_h|².
+
+For 0<h<ρ each coefficient is positive, since
+sin h − τ(1−cos h) = 2 sin(h/2) cos((h+α)/2) / cos(α/2).
+
+4. A dimension count including the jump values
+
+Let P project either onto the strictly lower spectral semicircle of M
+or onto the closed lower semicircle including both real eigenvalues.
+Put T = range(P) ∩ E, so dim T ≥ rank P − r. For nonzero v in T
+we have Im(v* M v) ≤ 0. By (E) the vector y=(I+M)v satisfies y* S y<0.
+Thus v ↦ (I+M)v is injective on T even if −1 is an eigenvalue of M.
+Its image is contained in range(P) and has dimension at least rank P−r.
+
+Take an orthonormal basis of this image, then complete it to one of
+range(P). Each image vector contributes a negative diagonal entry for S,
+and each of the at most r remaining vectors contributes at most one.
+Hence tr(S P) ≤ r. For the two choices P_open and P_closed one has
+
+  H_t = I − P_open − P_closed.
+
+Using tr S=0 and applying (D) now proves (A), including jump points.
+This estimate uses no exceptional set in t.

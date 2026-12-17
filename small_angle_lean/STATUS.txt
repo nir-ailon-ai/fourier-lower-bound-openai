@@ -1,0 +1,85 @@
+Lean verification of the small-angle Fourier lower bound
+16 December 2026
+
+The theorem FourierLowerBound.V2.physical_one_twelfth in
+FourierLowerBound/Main.lean proves the following inequality.
+
+    m ≥ (n / 12) √(sin α) log₂ n
+
+Here k is any natural number, n = 2 · 2^k, and 0 < α ≤ π/4.
+The only circuit hypothesis is ComputesTarget k α gates. It requires
+equality on every real input with the specified block matrix X_α.
+The gate count m is the length of the list of real plane rotations.
+Each rotation can choose any two distinct coordinates and any real
+angle. The model has exactly n coordinates, all occupied by input.
+See FourierLowerBound/Model.lean for these definitions.
+
+Scope of the check
+
+The theorem matches the main statement of the 15 December 2026 manuscript
+ailon_small_angle_lower_bound_v2.tex. The formal proof takes a different
+route for parts of the argument. It verifies the theorem, without
+certifying each sentence or every auxiliary claim in the manuscript.
+
+For the Fourier coefficient estimates, the proof directly tracks the
+coefficients of the tagged circuit powers. For the outer score estimate,
+it compares the relative unitary at two fixed times and counts phase
+shifts using a determinant identity. It does not require a choice of
+continuous eigenvectors through collisions. AlternateOuter.txt gives
+a mathematical account of this second argument.
+
+Proof map
+
+  Model, TouchCount, Walsh, Entropy, Physical and Comparison
+    Gate semantics, Walsh normalization, the touch and entropy bounds,
+    and reduction to the range where both elementary bounds fall short.
+
+  CircuitCost, CircuitMode, CircuitEval, CircuitTrace, CircuitLimit,
+  CircuitSpectral, WalkLocality, Fejer and SignSeries
+    Coefficients of powers of the actual circuit, their support and
+    joint energy, and the limiting trigonometric averages. The sign
+    is zero at each jump.
+
+  Perturb, PerturbCore, PerturbSign and UnitSpectrum
+    Unitarity, the central positive score estimate and existence of
+    an orthonormal eigenbasis at each time.
+
+  ShiftDet, CircuitShift, WordAngles and BadCount
+    Determinant estimate for one phase shift, angular sum bound on
+    the relative circuit and count of exceptional directions.
+
+  Relative, TraceImage, FixedSpectrum and FixedCompression
+    Endpoint identity and trace estimate. Strict and closed half-planes
+    account separately for eigenvalues on the real axis.
+
+  KernelSum, KernelHeight, KernelExpansion, KernelNorm, Moments,
+  Pairing, Window and Score
+    Construction of the averaging kernel, integration and arithmetic
+    for the constant 1/12.
+
+  Current and Main
+    Assembly. V2.one_twelfth_of_outer in Current.lean is
+    an intermediate implication. Main supplies its hypothesis via
+    Fixed.outer_all and frame_exists. The final theorem has no
+    spectral, dimension-range, or numerical certificate hypothesis.
+
+Some older modules include a conditional analysis with constant 2^(-19)
+and parts of the moving-eigenvalue proof. Those are retained separately.
+The final theorem does not assume PhysicalSpectralBridge or PoleData.
+
+Checking
+
+Use Lean 4.36.0 with mathlib commit
+fc4f59e577feb1a4956671bc04ac18aaaf8cd842 (v4.36.0).
+The original workspace contains a local toolchain and a mathlib checkout.
+The portable source archive pins the same version in lakefile.toml.
+From this directory run
+
+    bash check.sh --replay
+
+The root file FourierLowerBound.lean prints the theorem type and axiom
+reports. The --replay option runs Replay.lean. It loads only the external
+imports into a fresh environment, rejects any local axiom declaration,
+then asks Lean's own kernel to replay the project declarations together.
+It checks that the main theorem is present in the resulting environment.
+The build and replay results are in build.log.

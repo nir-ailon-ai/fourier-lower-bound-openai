@@ -1,0 +1,16 @@
+ℹ [7612/7614] Replayed FourierLowerBound
+info: FourierLowerBound.lean:11:0: FourierLowerBound.V2.physical_one_twelfth (k : ℕ) (α : ℝ) (ha : 0 < α) (ha' : α ≤ Real.pi / 4)
+  (gates : List (FourierLowerBound.GivensGate (FourierLowerBound.PhysicalIndex k)))
+  (hc : FourierLowerBound.ComputesTarget k α gates) :
+  2 * 2 ^ k / 12 * √(Real.sin α) * Real.logb 2 (2 * 2 ^ k) ≤ ↑gates.length
+info: FourierLowerBound.lean:12:0: 'FourierLowerBound.V2.physical_one_twelfth' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: FourierLowerBound.lean:13:0: 'FourierLowerBound.V2.full_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: FourierLowerBound.lean:14:0: 'FourierLowerBound.V2.Fixed.outer_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: FourierLowerBound.lean:15:0: 'FourierLowerBound.V2.word_angles' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: FourierLowerBound.lean:16:0: 'FourierLowerBound.Circuit.spectral_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: FourierLowerBound.lean:17:0: 'FourierLowerBound.V2.bound_of_score' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: FourierLowerBound.lean:18:0: 'FourierLowerBound.physical_entropy_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: FourierLowerBound.lean:19:0: 'FourierLowerBound.physical_linear_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (7614 jobs).
+Replaying 741 declarations from 51 modules.
+Lean kernel replay passed, including FourierLowerBound.V2.physical_one_twelfth.
